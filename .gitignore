@@ -1,0 +1,6 @@
+.env
+.pgpass
+__pycache__/
+.pytest_cache/
+logs/
+rejets/

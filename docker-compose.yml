@@ -1,0 +1,22 @@
+# Nom unique pour ne pas toucher l'autre projet novashop.
+name: novashop_simplon
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${PG_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${PG_SUPERPASSWORD:?définir PG_SUPERPASSWORD dans .env}
+      POSTGRES_DB: oltp
+    ports:
+      - "${PG_PORT:-5440}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./ingestion/sql/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_SUPERUSER:-postgres} -d oltp"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
