@@ -1,0 +1,14 @@
+# Les valeurs viennent du fichier .env (chargé par etl_olap.py).
+novashop:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('OLAP_HOST', 'localhost') }}"
+      port: "{{ env_var('OLAP_PORT', '5440') | int }}"
+      dbname: "{{ env_var('OLAP_DB', 'olap') }}"
+      user: "{{ env_var('OLAP_USER', 'postgres') }}"
+      # Vide : le mot de passe est lu dans ~/.pgpass.
+      password: "{{ env_var('OLAP_PASSWORD', '') }}"
+      schema: marts
+      threads: 4

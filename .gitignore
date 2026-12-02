@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 logs/
 rejets/
+.venv/
+target/
+dbt_packages/

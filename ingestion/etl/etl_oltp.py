@@ -1,6 +1,4 @@
 """Charge un lot de CSV dans la base OLTP.
-
-Usage : python ingestion/etl/etl_oltp.py sources/lot1
 """
 import argparse
 import csv
@@ -15,7 +13,7 @@ from dotenv import load_dotenv
 from psycopg2.extras import execute_values
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import nettoyage as n  # noqa: E402
+import nettoyage as n  
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_SQL = ROOT / "ingestion" / "sql" / "oltp_schema.sql"
@@ -33,14 +31,14 @@ KEYS = {"categories": "categorie_id", "clients": "client_id",
         "produits": "produit_id", "ventes": "vente_id"}
 
 
-def connect():
+def connect(prefix="OLTP"):
     load_dotenv(ROOT / ".env")
     return psycopg2.connect(
-        host=os.getenv("OLTP_HOST", "localhost"),
-        port=os.getenv("OLTP_PORT", "5440"),
-        dbname=os.getenv("OLTP_DB", "oltp"),
-        user=os.getenv("OLTP_USER", "postgres"),
-        password=os.getenv("OLTP_PASSWORD") or None,
+        host=os.getenv(f"{prefix}_HOST", "localhost"),
+        port=os.getenv(f"{prefix}_PORT", "5440"),
+        dbname=os.getenv(f"{prefix}_DB", prefix.lower()),
+        user=os.getenv(f"{prefix}_USER", "postgres"),
+        password=os.getenv(f"{prefix}_PASSWORD") or None,
     )
 
 
@@ -60,7 +58,6 @@ def write_log(row: dict):
 
 
 def upsert(cur, table, df, insert_only=False) -> int:
-    """Insère ou met à jour. Une ligne inchangée n'est pas réécrite."""
     if df.empty:
         return 0
     key = KEYS[table]
@@ -132,7 +129,7 @@ def run_step(conn, batch_dir, table, pipeline=DEFAULT_PIPELINE, step=None):
         row.update(lignes_traitees=len(raw), lignes_rejetees=len(rejects))
         finish("ok", f"{len(raw)} lues, {len(clean)} valides, {written} insérées ou modifiées, "
                      f"{len(clean) - written} inchangées, {len(rejects)} rejetées")
-    except Exception as e:  # on note l'erreur puis on la relance
+    except Exception as e:  
         finish("error", f"{type(e).__name__}: {e}".replace("\n", " "))
         raise
     return row
